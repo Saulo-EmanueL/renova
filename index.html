@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0b7a44" />
+<title>Renova Ecopeças — App de peças com economia</title>
+<meta name="description" content="Baixe o app da Renova Ecopeças e descubra, com a nossa assistente, como acessar as melhores promoções em peças automotivas." />
+<style>
+/* ==================================================================
+   RENOVA ECOPEÇAS · Landing page premium (mobile-first)
+   Um único arquivo, sem dependências externas.
+   Coloque na MESMA pasta:
+     renova-ecopecas.apk   -> o aplicativo (botão de download)
+     video.mp4             -> vídeo do tutorial
+     assistenteIA.mp3      -> voz da assistente (já incluído)
+     assistente.jpg        -> (opcional) foto real da assistente
+     passo-1.mp3..passo-5.mp3 -> (opcional) narração de cada passo
+     poster.jpg            -> (opcional) capa do vídeo
+   ================================================================== */
+
+:root{
+  --verde:#12b866; --verde-2:#0f9d58; --verde-3:#0b7a44; --verde-4:#075232;
+  --lima:#8ff0a4;
+  --tinta:#0c1f16; --tinta-2:#10231a;
+  --cinza:#5a6b62; --cinza-2:#8a988f;
+  --branco:#ffffff; --creme:#f4fbf7; --creme-2:#eafaf0;
+  --borda:#e0efe7;
+  --glass:rgba(255,255,255,.72);
+  --sombra:0 12px 34px rgba(11,122,68,.14);
+  --sombra-forte:0 26px 60px rgba(11,122,68,.28);
+  --raio:22px; --raio-sm:14px;
+  --topo:72px;
+}
+*{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+[hidden]{ display:none !important; }
+html{ scroll-behavior:smooth; scroll-padding-top:84px; }
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:var(--tinta); background:var(--branco); line-height:1.55; overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(86px + env(safe-area-inset-bottom));
+}
+img{ max-width:100%; display:block; }
+a{ color:inherit; text-decoration:none; }
+button{ font-family:inherit; cursor:pointer; border:none; background:none; }
+.wrap{ width:100%; max-width:600px; margin:0 auto; padding:0 20px; position:relative; z-index:2; }
+
+/* animações-base para reveal */
+[data-reveal]{ opacity:0; transform:translateY(30px); transition:opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+[data-reveal="left"]{ transform:translateX(-34px); }
+[data-reveal="right"]{ transform:translateX(34px); }
+[data-reveal="zoom"]{ transform:scale(.9); }
+[data-reveal].vis{ opacity:1; transform:none; }
+
+/* ---------- Barra topo ---------- */
+header.topo{
+  position:sticky; top:0; z-index:80; height:var(--topo);
+  display:flex; align-items:center; justify-content:space-between; padding:0 20px;
+  background:var(--glass); backdrop-filter:saturate(180%) blur(16px); -webkit-backdrop-filter:saturate(180%) blur(16px);
+  border-bottom:1px solid var(--borda); transition:box-shadow .3s ease;
+}
+header.topo.scrolled{ box-shadow:0 8px 24px rgba(11,122,68,.08); }
+.marca{ display:flex; align-items:center; }
+.marca .logo-img{ height:48px; width:auto; display:block; }
+.topo .mini-cta{ background:linear-gradient(135deg,var(--verde),var(--verde-3)); color:#fff; font-weight:700; font-size:13px; padding:9px 15px; border-radius:999px; box-shadow:var(--sombra); transition:transform .15s ease; }
+.topo .mini-cta:active{ transform:scale(.94); }
+
+/* ---------- Faixa do galpão ---------- */
+.galpao{ position:relative; }
+.galpao-vp{ position:relative; overflow:hidden; height:220px; background:#0a1f15; }
+.galpao-track{ display:flex; height:100%; width:max-content; animation:galpaoScroll 30s linear infinite; will-change:transform; }
+.galpao-track img{ height:100%; width:220px; object-fit:cover; display:block; }
+@keyframes galpaoScroll{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
+.galpao-grad{ position:absolute; inset:0; background:linear-gradient(to top, rgba(8,48,29,.82), rgba(8,48,29,.15) 45%, rgba(8,48,29,.35)); pointer-events:none; }
+.galpao-tag{ position:absolute; left:20px; bottom:16px; right:20px; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.5); }
+.galpao-tag b{ display:block; font-size:clamp(17px,4.8vw,21px); letter-spacing:-.02em; line-height:1.15; }
+.galpao-tag span{ display:inline-block; margin-top:5px; font-size:12.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; background:var(--verde); color:#062a19; padding:4px 11px; border-radius:999px; }
+.galpao-pill{ position:absolute; top:14px; right:14px; display:inline-flex; align-items:center; gap:7px; background:rgba(255,255,255,.94); color:var(--verde-4); font-weight:800; font-size:12px; padding:7px 13px; border-radius:999px; box-shadow:var(--sombra); }
+.galpao-pill .gp-dot{ width:8px; height:8px; border-radius:50%; background:var(--verde); animation:pulse 1.8s infinite; }
+
+/* chips de especialidade */
+.chips{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 20px; }
+.chips span{ font-size:12.5px; font-weight:750; color:var(--verde-3); background:#fff; border:1px solid var(--borda); padding:7px 12px; border-radius:999px; box-shadow:0 3px 10px rgba(12,31,22,.05); }
+
+/* destaque pagamento na entrega */
+.pgto-entrega{ display:flex; align-items:center; gap:12px; margin-top:14px; background:linear-gradient(135deg,var(--creme-2),#fff); border:1px solid #bfe9cf; border-radius:15px; padding:13px 15px; box-shadow:0 6px 18px rgba(12,31,22,.06); }
+.pgto-entrega .pe-ic{ width:42px; height:42px; flex:none; border-radius:12px; background:linear-gradient(135deg,var(--verde),var(--verde-3)); display:grid; place-items:center; box-shadow:var(--sombra); }
+.pgto-entrega .pe-ic svg{ width:22px; height:22px; }
+.pgto-entrega b{ font-size:15px; letter-spacing:-.01em; } .pgto-entrega small{ display:block; font-size:12.5px; color:var(--cinza); margin-top:1px; }
+
+/* ---------- HERO ---------- */
+.hero{ position:relative; padding:30px 0 24px; overflow:hidden; }
+#bg-canvas{ position:absolute; inset:0; width:100%; height:100%; z-index:0; }
+.hero::before{ /* mesh gradient */
+  content:""; position:absolute; inset:-20% -20% auto -20%; height:120%; z-index:0;
+  background:
+    radial-gradient(50% 40% at 20% 12%, rgba(143,240,164,.55), transparent 60%),
+    radial-gradient(45% 40% at 88% 8%, rgba(18,184,102,.35), transparent 60%),
+    radial-gradient(60% 50% at 50% 100%, rgba(234,250,240,.9), transparent 70%);
+  animation:mesh 14s ease-in-out infinite alternate;
+}
+@keyframes mesh{ 0%{ transform:translate3d(0,0,0) scale(1);} 100%{ transform:translate3d(0,-14px,0) scale(1.06);} }
+
+.selo{ display:inline-flex; align-items:center; gap:8px; background:#fff; color:var(--verde-3); font-size:12.5px; font-weight:800; padding:7px 14px; border-radius:999px; box-shadow:var(--sombra); border:1px solid var(--borda); }
+.selo .ponto{ width:8px; height:8px; border-radius:50%; background:var(--verde); animation:pulse 1.8s infinite; }
+@keyframes pulse{ 0%{ box-shadow:0 0 0 0 rgba(18,184,102,.5);} 100%{ box-shadow:0 0 0 11px rgba(18,184,102,0);} }
+
+.hero h1{ font-size:clamp(30px,8.5vw,44px); line-height:1.08; letter-spacing:-.035em; font-weight:850; margin:16px 0 14px; }
+.hero h1 .grad{ background:linear-gradient(100deg,var(--verde),var(--verde-3) 60%,var(--verde-4)); -webkit-background-clip:text; background-clip:text; color:transparent; position:relative; }
+.hero h1 .grad::after{ content:""; position:absolute; left:0; bottom:2px; height:8px; width:100%; background:linear-gradient(90deg,rgba(143,240,164,.6),rgba(18,184,102,.15)); z-index:-1; border-radius:6px; transform:scaleX(0); transform-origin:left; animation:sublinha 1s .5s forwards cubic-bezier(.2,.8,.2,1); }
+@keyframes sublinha{ to{ transform:scaleX(1);} }
+.hero p.sub{ font-size:16.5px; color:var(--cinza); max-width:440px; margin-bottom:24px; }
+
+.cta-primaria{
+  display:inline-flex; align-items:center; gap:12px; position:relative; overflow:hidden;
+  background:linear-gradient(135deg,var(--verde),var(--verde-3)); color:#fff; font-weight:800; font-size:16.5px;
+  padding:16px 26px; border-radius:16px; box-shadow:var(--sombra-forte); transition:transform .16s ease;
+}
+.cta-primaria:active{ transform:scale(.97); }
+.cta-primaria .ico{ width:24px; height:24px; }
+.cta-primaria::after{ content:""; position:absolute; top:0; left:-120%; width:60%; height:100%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent); transform:skewX(-18deg); animation:brilho 3.2s ease-in-out infinite; }
+@keyframes brilho{ 0%{ left:-120%;} 55%,100%{ left:140%;} }
+.cta-sub{ font-size:12.5px; color:var(--cinza-2); margin-top:10px; display:flex; align-items:center; gap:6px; }
+.cta-sub svg{ width:14px; height:14px; }
+
+/* ---------- Assistente (personagem) ---------- */
+.assistente-hero{ margin-top:30px; position:relative; }
+.assistente-card{
+  position:relative; background:linear-gradient(165deg,#ffffff,#f2fbf6);
+  border:1px solid var(--borda); border-radius:var(--raio); box-shadow:var(--sombra);
+  padding:20px 18px; display:flex; gap:15px; align-items:center;
+}
+.assistente-card::before{ content:""; position:absolute; inset:0; border-radius:var(--raio); padding:1px; background:linear-gradient(140deg,rgba(18,184,102,.5),transparent 40%); -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none; }
+.retrato{
+  width:96px; height:96px; flex:none; border-radius:24px; position:relative;
+  background:linear-gradient(160deg,var(--lima),var(--verde-2));
+  box-shadow:var(--sombra); overflow:hidden; animation:flutua 5s ease-in-out infinite;
+}
+@keyframes flutua{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-7px);} }
+.retrato svg, .retrato img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.retrato .anel{ position:absolute; inset:-3px; border-radius:26px; border:2px solid rgba(255,255,255,.6); animation:girar 8s linear infinite; }
+@keyframes girar{ to{ transform:rotate(360deg);} }
+.status-on{ position:absolute; right:4px; bottom:4px; width:17px; height:17px; border-radius:50%; background:#37d67a; border:3px solid #fff; z-index:5; box-shadow:0 0 0 0 rgba(55,214,122,.6); animation:pulse2 1.8s infinite; }
+@keyframes pulse2{ 0%{ box-shadow:0 0 0 0 rgba(55,214,122,.6);} 100%{ box-shadow:0 0 0 9px rgba(55,214,122,0);} }
+
+.assistente-fala{ flex:1; min-width:0; }
+.assistente-nome{ font-weight:850; font-size:15px; display:flex; align-items:center; gap:7px; }
+.assistente-nome .tag{ font-size:10.5px; font-weight:800; color:var(--verde-3); background:var(--creme-2); padding:2px 9px; border-radius:999px; }
+.bolha{ background:#fff; border:1px solid var(--borda); border-radius:14px; border-top-left-radius:4px; padding:11px 13px; margin:9px 0 12px; font-size:14.5px; color:var(--tinta-2); box-shadow:0 4px 14px rgba(12,31,22,.05); min-height:44px; }
+.bolha .cursor{ display:inline-block; width:2px; height:1em; background:var(--verde-2); margin-left:1px; vertical-align:-2px; animation:pisca-cursor .8s step-end infinite; }
+@keyframes pisca-cursor{ 50%{ opacity:0;} }
+/* player de voz da Sofia */
+.voz-player{ display:flex; align-items:center; gap:12px; background:#fff; border:1px solid var(--borda); border-radius:16px; padding:9px 12px 9px 9px; box-shadow:0 6px 18px rgba(12,31,22,.06); }
+.voz-play{ flex:none; width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg,var(--verde),var(--verde-3)); display:grid; place-items:center; box-shadow:var(--sombra); transition:transform .15s ease; }
+.voz-play:active{ transform:scale(.94); }
+.voz-play svg{ width:18px; height:18px; }
+.voz-play .ic-pause{ display:none; } .voz-play.tocando .ic-play{ display:none; } .voz-play.tocando .ic-pause{ display:grid; }
+.voz-mid{ flex:1; min-width:0; }
+.voz-topo{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.voz-label{ font-size:13.5px; font-weight:800; color:var(--verde-3); }
+.voz-time{ font-size:11.5px; color:var(--cinza-2); font-variant-numeric:tabular-nums; }
+.voz-barra{ position:relative; height:7px; background:var(--creme-2); border-radius:6px; cursor:pointer; touch-action:none; }
+.voz-barra i{ position:absolute; left:0; top:0; bottom:0; width:0%; background:linear-gradient(90deg,var(--verde),var(--verde-3)); border-radius:6px; }
+.voz-barra b{ position:absolute; top:50%; left:0%; width:15px; height:15px; border-radius:50%; background:#fff; border:3px solid var(--verde-2); transform:translate(-50%,-50%); box-shadow:0 2px 6px rgba(12,31,22,.2); transition:opacity .2s ease; }
+
+.scroll-hint{ display:flex; justify-content:center; margin-top:26px; }
+.scroll-hint .mouse{ width:26px; height:42px; border:2px solid var(--verde-2); border-radius:14px; position:relative; opacity:.7; }
+.scroll-hint .mouse::after{ content:""; position:absolute; left:50%; top:8px; width:4px; height:8px; background:var(--verde-2); border-radius:3px; transform:translateX(-50%); animation:scroll 1.6s infinite; }
+@keyframes scroll{ 0%{ opacity:1; top:8px;} 70%{ opacity:0; top:20px;} 100%{ opacity:0;} }
+
+/* ---------- Marquee ---------- */
+.marquee{ background:linear-gradient(100deg,var(--verde-3),var(--verde-4)); color:#eafaf0; padding:13px 0; overflow:hidden; white-space:nowrap; }
+.marquee .track{ display:inline-flex; gap:34px; animation:desliza 18s linear infinite; will-change:transform; }
+.marquee span{ font-weight:800; font-size:14px; letter-spacing:.01em; display:inline-flex; align-items:center; gap:10px; }
+.marquee span::before{ content:"✓"; color:var(--lima); font-weight:900; }
+@keyframes desliza{ to{ transform:translateX(-50%);} }
+
+/* ---------- Stats ---------- */
+.stats{ padding:34px 0 8px; }
+.stats-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.stat{ background:#fff; border:1px solid var(--borda); border-radius:var(--raio-sm); padding:16px 10px; text-align:center; box-shadow:0 6px 18px rgba(12,31,22,.05); }
+.stat .n{ font-size:clamp(22px,6vw,28px); font-weight:850; letter-spacing:-.03em; background:linear-gradient(135deg,var(--verde),var(--verde-3)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.stat .l{ font-size:11.5px; color:var(--cinza); font-weight:600; margin-top:3px; line-height:1.25; }
+
+/* ---------- seções ---------- */
+section.bloco{ padding:40px 0; position:relative; }
+.titulo-sec{ text-align:center; margin-bottom:24px; }
+.titulo-sec .kicker{ font-size:12.5px; font-weight:850; letter-spacing:.11em; text-transform:uppercase; color:var(--verde-2); }
+.titulo-sec h2{ font-size:clamp(24px,6vw,31px); letter-spacing:-.03em; margin-top:7px; line-height:1.12; }
+.titulo-sec p{ color:var(--cinza); font-size:15px; margin-top:9px; }
+
+/* ---------- Vídeo (mockup celular) ---------- */
+.fone{ position:relative; width:min(280px,76%); margin:0 auto; aspect-ratio:9/16; background:#0a1f15; border-radius:40px; padding:10px; box-shadow:var(--sombra-forte); border:2px solid #123a28; transition:box-shadow .35s ease, transform .35s ease; }
+.fone.destaque{ box-shadow:0 0 0 4px var(--verde),0 26px 60px rgba(18,184,102,.4); transform:translateY(-4px); }
+.fone::before{ content:""; position:absolute; top:16px; left:50%; transform:translateX(-50%); width:42%; height:20px; background:#0a1f15; border-radius:0 0 14px 14px; z-index:4; }
+.fone .tela{ position:relative; width:100%; height:100%; border-radius:30px; overflow:hidden; background:#08301d; }
+.fone .tela video{ width:100%; height:100%; object-fit:contain; background:#000; }
+.video-vazio{ position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:22px; background:linear-gradient(160deg,var(--verde-3),#08301d); color:#dff5e8; }
+.video-vazio .ic{ width:56px; height:56px; margin:0 auto 12px; border-radius:50%; background:rgba(255,255,255,.14); display:grid; place-items:center; animation:flutua 4s ease-in-out infinite; }
+.video-vazio h3{ font-size:15px; margin-bottom:5px; } .video-vazio code{ background:rgba(255,255,255,.16); padding:2px 7px; border-radius:6px; font-size:12.5px; }
+.fone .reflexo{ position:absolute; inset:0; background:linear-gradient(120deg,rgba(255,255,255,.14),transparent 40%); pointer-events:none; z-index:1; }
+
+/* player customizado (sem pause, só voltar 10s) */
+.v-play-ov{ position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:linear-gradient(180deg,rgba(8,48,29,.15),rgba(8,48,29,.5)); }
+.v-play-circ{ width:74px; height:74px; border-radius:50%; background:rgba(255,255,255,.95); display:grid; place-items:center; box-shadow:0 12px 34px rgba(0,0,0,.35); animation:pulseBtn 2s ease-in-out infinite; }
+.v-play-circ svg{ width:32px; height:32px; margin-left:4px; }
+@keyframes pulseBtn{ 0%,100%{ transform:scale(1); box-shadow:0 12px 34px rgba(0,0,0,.35);} 50%{ transform:scale(1.06); box-shadow:0 16px 40px rgba(0,0,0,.45);} }
+.v-play-txt{ color:#fff; font-weight:800; font-size:15px; text-shadow:0 2px 8px rgba(0,0,0,.5); letter-spacing:.01em; }
+
+.v-som{ position:absolute; top:14px; right:14px; z-index:6; display:inline-flex; align-items:center; gap:7px; background:rgba(8,20,14,.6); border:1px solid rgba(255,255,255,.4); color:#fff; font-weight:800; font-size:12.5px; padding:9px 13px; border-radius:999px; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); box-shadow:0 4px 14px rgba(0,0,0,.3); transition:transform .14s ease, background .2s ease; animation:pulseSom 2.2s ease-in-out infinite; }
+.v-som:active{ transform:scale(.92); }
+.v-som svg{ width:17px; height:17px; }
+@keyframes pulseSom{ 0%,100%{ box-shadow:0 4px 14px rgba(0,0,0,.3);} 50%{ box-shadow:0 4px 20px rgba(18,184,102,.7);} }
+.v-ctrl{ position:absolute; left:0; right:0; bottom:0; z-index:5; display:flex; align-items:center; gap:11px; padding:14px 16px; background:linear-gradient(0deg,rgba(8,20,14,.72),transparent); pointer-events:none; }
+.v-prog{ flex:1; height:5px; background:rgba(255,255,255,.28); border-radius:5px; overflow:hidden; }
+.v-prog i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--lima),var(--verde)); border-radius:5px; }
+.v-replay{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:6; display:inline-flex; align-items:center; gap:9px; background:linear-gradient(135deg,var(--verde),var(--verde-3)); color:#fff; font-weight:800; font-size:15px; padding:14px 22px; border-radius:14px; box-shadow:var(--sombra-forte); }
+.v-replay svg{ width:20px; height:20px; }
+
+/* ---------- Passo a passo ---------- */
+.guia-wrap{ position:relative; }
+.linha-prog{ position:absolute; left:39px; top:10px; bottom:10px; width:3px; background:var(--creme-2); border-radius:3px; overflow:hidden; }
+.linha-prog i{ position:absolute; inset:0; height:var(--fill,0%); background:linear-gradient(180deg,var(--verde),var(--verde-3)); transition:height .2s linear; }
+.passos{ display:flex; flex-direction:column; gap:16px; position:relative; }
+.passo{ display:flex; gap:16px; align-items:flex-start; }
+.passo .num{ flex:none; width:44px; height:44px; border-radius:14px; background:#fff; color:var(--verde-3); display:grid; place-items:center; font-weight:850; font-size:18px; border:2px solid var(--creme-2); z-index:2; box-shadow:var(--sombra); transition:.3s ease; }
+.passo.feito .num, .passo.ativo .num{ background:linear-gradient(135deg,var(--verde),var(--verde-3)); color:#fff; border-color:var(--verde); transform:scale(1.06); }
+.passo .card{ flex:1; background:#fff; border:1px solid var(--borda); border-radius:var(--raio-sm); padding:15px 16px; box-shadow:0 6px 18px rgba(12,31,22,.05); }
+.passo h3{ font-size:16.5px; letter-spacing:-.01em; }
+.passo p{ font-size:14px; color:var(--cinza); margin-top:4px; }
+.passo .ouvir{ margin-top:12px; display:inline-flex; align-items:center; gap:8px; background:var(--creme); color:var(--verde-3); font-weight:750; font-size:13px; padding:8px 13px; border-radius:999px; border:1px solid var(--borda); transition:.2s ease; }
+.passo .ouvir:active{ transform:scale(.96); } .passo .ouvir.tocando{ background:linear-gradient(135deg,var(--verde),var(--verde-3)); color:#fff; border-color:var(--verde); }
+.passo .ouvir svg{ width:14px; height:14px; }
+
+/* ---------- Benefícios ---------- */
+.benes{ display:grid; grid-template-columns:1fr 1fr; gap:13px; }
+.bene{ background:#fff; border:1px solid var(--borda); border-radius:var(--raio-sm); padding:18px 15px; box-shadow:0 6px 18px rgba(12,31,22,.05); transition:transform .3s ease, box-shadow .3s ease; }
+.bene:hover{ transform:translateY(-5px); box-shadow:var(--sombra); }
+.bene .bi{ width:46px; height:46px; border-radius:13px; background:linear-gradient(160deg,var(--creme-2),#fff); border:1px solid var(--borda); display:grid; place-items:center; margin-bottom:12px; }
+.bene .bi svg{ width:24px; height:24px; }
+.bene h4{ font-size:15px; letter-spacing:-.01em; } .bene p{ font-size:13px; color:var(--cinza); margin-top:4px; }
+
+/* ---------- CTA final ---------- */
+.cta-final{ position:relative; overflow:hidden; border-radius:var(--raio); color:#fff; text-align:center; padding:40px 24px; box-shadow:var(--sombra-forte); background:linear-gradient(150deg,var(--verde-2),var(--verde-4)); }
+.cta-final::before{ content:""; position:absolute; inset:0; background:radial-gradient(60% 50% at 30% 0%, rgba(143,240,164,.4), transparent 60%), radial-gradient(50% 40% at 100% 100%, rgba(18,184,102,.5), transparent 60%); animation:mesh 12s ease-in-out infinite alternate; }
+.cta-final > *{ position:relative; z-index:2; }
+.cta-final .badge-and{ display:inline-flex; align-items:center; gap:7px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.24); color:#eafaf0; font-size:12px; font-weight:700; padding:6px 13px; border-radius:999px; margin-bottom:14px; }
+.cta-final h2{ font-size:27px; letter-spacing:-.03em; margin-bottom:9px; }
+.cta-final p{ color:#dff5e8; font-size:15px; max-width:380px; margin:0 auto 22px; }
+.btn-apk{ display:inline-flex; align-items:center; gap:13px; position:relative; overflow:hidden; background:#fff; color:var(--verde-4); font-weight:850; font-size:17px; padding:17px 30px; border-radius:16px; box-shadow:0 16px 40px rgba(0,0,0,.25); transition:transform .16s ease; }
+.btn-apk:active{ transform:scale(.97); }
+.btn-apk .ico-and{ width:26px; height:26px; }
+.btn-apk small{ display:block; font-size:10.5px; font-weight:700; color:var(--verde-2); letter-spacing:.02em; }
+.btn-apk::after{ content:""; position:absolute; top:0; left:-120%; width:55%; height:100%; background:linear-gradient(100deg,transparent,rgba(18,184,102,.25),transparent); transform:skewX(-18deg); animation:brilho 3.4s ease-in-out infinite; }
+
+.instalar{ margin-top:18px; text-align:left; max-width:360px; margin-left:auto; margin-right:auto; }
+.instalar summary{ cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:center; gap:8px; font-size:13.5px; font-weight:700; color:#eafaf0; padding:9px; border:1px solid rgba(255,255,255,.24); border-radius:12px; background:rgba(255,255,255,.08); }
+.instalar summary::-webkit-details-marker{ display:none; }
+.instalar summary .chev{ transition:transform .25s ease; } .instalar[open] summary .chev{ transform:rotate(180deg); }
+.instalar ol{ margin:12px 6px 0; padding-left:20px; color:#dff5e8; font-size:13.5px; }
+.instalar ol li{ margin-bottom:7px; }
+
+/* ---------- Rodapé ---------- */
+footer{ text-align:center; padding:34px 0 22px; color:var(--cinza); font-size:12.5px; }
+footer .logo-foot{ height:74px; width:auto; margin:0 auto 2px; display:block; }
+footer .redes{ display:flex; gap:11px; justify-content:center; margin:14px 0; }
+footer .redes a{ width:38px; height:38px; border-radius:12px; background:#fff; border:1px solid var(--borda); display:grid; place-items:center; box-shadow:0 4px 12px rgba(12,31,22,.05); transition:transform .2s ease; }
+footer .redes a:active{ transform:scale(.92); } footer .redes svg{ width:18px; height:18px; }
+
+/* ---------- Barra fixa ---------- */
+.barra-fixa{ position:fixed; left:0; right:0; bottom:0; z-index:90; background:var(--glass); backdrop-filter:saturate(180%) blur(16px); -webkit-backdrop-filter:saturate(180%) blur(16px); border-top:1px solid var(--borda); padding:11px 18px calc(11px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:13px; transition:transform .35s ease; }
+.barra-fixa .info{ flex:1; min-width:0; }
+.barra-fixa .info b{ font-size:14px; display:block; letter-spacing:-.01em; }
+.barra-fixa .info small{ font-size:11.5px; color:var(--cinza); }
+.barra-fixa a.baixar{ flex:none; display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,var(--verde),var(--verde-3)); color:#fff; font-weight:800; font-size:15px; padding:13px 20px; border-radius:14px; box-shadow:var(--sombra); transition:transform .15s ease; }
+.barra-fixa a.baixar:active{ transform:scale(.95); } .barra-fixa a.baixar svg{ width:18px; height:18px; }
+
+/* toast */
+.toast{ position:fixed; left:50%; bottom:calc(100px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px); background:var(--tinta); color:#fff; font-size:13.5px; font-weight:600; padding:11px 18px; border-radius:12px; box-shadow:var(--sombra-forte); opacity:0; pointer-events:none; transition:.3s ease; z-index:200; }
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ---------- Carrossel de ofertas ---------- */
+.carrossel{ position:relative; max-width:600px; margin:0 auto; padding:0 20px; }
+.carr-vp{ overflow:hidden; border-radius:22px; box-shadow:var(--sombra-forte); background:#0a1f15; }
+.carr-track{ display:flex; will-change:transform; }
+.slide{ min-width:100%; position:relative; }
+.slide img{ width:100%; display:block; aspect-ratio:1/1; object-fit:cover; }
+.slide a.slide-cta{ position:absolute; inset:0; z-index:2; }
+.carr-nav{ position:absolute; top:calc(50% - 24px); transform:translateY(-50%); width:42px; height:42px; border-radius:50%; background:rgba(255,255,255,.92); color:var(--verde-3); font-size:26px; font-weight:700; display:grid; place-items:center; box-shadow:var(--sombra); z-index:4; line-height:0; padding-bottom:4px; transition:transform .15s ease, background .2s ease; -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
+.carr-nav:active{ transform:translateY(-50%) scale(.9); }
+.carr-nav.prev{ left:28px; } .carr-nav.next{ right:28px; }
+.carr-dots{ display:flex; gap:8px; justify-content:center; margin-top:16px; }
+.carr-dots button{ width:9px; height:9px; border-radius:50%; background:var(--creme-2); border:1px solid var(--borda); transition:.35s cubic-bezier(.2,.8,.2,1); }
+.carr-dots button.on{ background:linear-gradient(90deg,var(--verde),var(--verde-3)); width:28px; border-radius:6px; border-color:transparent; }
+.carr-barra{ height:3px; background:var(--creme-2); border-radius:3px; max-width:560px; margin:14px auto 0; overflow:hidden; }
+.carr-barra i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--verde),var(--verde-3)); border-radius:3px; }
+.carr-barra i.run{ animation:carrLoad 4.5s linear forwards; }
+@keyframes carrLoad{ from{ width:0%; } to{ width:100%; } }
+
+@media (min-width:560px){ .benes{ grid-template-columns:repeat(2,1fr);} }
+@media (prefers-reduced-motion:reduce){ *{ animation:none !important; transition:none !important; } [data-reveal]{ opacity:1 !important; transform:none !important; } }
+</style>
+</head>
+<body>
+
+<!-- ===== TOPO ===== -->
+<header class="topo" id="topo">
+  <a class="marca" href="#top" aria-label="Renova Ecopeças">
+    <img class="logo-img" src="logo.png" alt="Renova Ecopeças" />
+  </a>
+  <a class="mini-cta" href="#baixar">Baixar app</a>
+</header>
+<a id="top"></a>
+
+<!-- ===== FAIXA DO GALPÃO (topo) ===== -->
+<section class="galpao" aria-label="Nosso galpão">
+  <div class="galpao-vp">
+    <div class="galpao-track" aria-hidden="true">
+      <img src="galpao1.png" alt="" /><img src="galpao2.png" alt="" /><img src="galpao3.png" alt="" />
+      <img src="galpao1.png" alt="" /><img src="galpao2.png" alt="" /><img src="galpao3.png" alt="" />
+    </div>
+    <div class="galpao-grad" aria-hidden="true"></div>
+    <div class="galpao-tag"><b>Especialistas em motores e câmbios</b><span>Diesel · Pesados · Leves</span></div>
+    <div class="galpao-pill"><span class="gp-dot"></span>+15.000 peças em estoque</div>
+  </div>
+</section>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <span class="selo"><span class="ponto"></span> Motores e câmbios · diesel, pesados e leves</span>
+    <h1>Motores e câmbios com <span class="grad">até 60% de economia</span></h1>
+    <p class="sub">Somos especialistas em motores e câmbios — diesel, pesados e leves. Peças originais usadas com 90 dias de garantia.</p>
+
+    <div class="chips">
+      <span>🔧 Motores</span><span>⚙️ Câmbios</span><span>🛢️ Diesel</span><span>🚛 Pesados</span><span>🚗 Leves</span>
+    </div>
+
+    <div class="pgto-entrega">
+      <span class="pe-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 7h14v8H3z" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/><path d="M17 10h3l1 2v3h-4" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7" cy="15.5" r="1.8" stroke="#fff" stroke-width="1.7"/><circle cx="18" cy="15.5" r="1.8" stroke="#fff" stroke-width="1.7"/></svg></span>
+      <div><b>Pagamento na entrega</b><small>Você só paga quando a peça chega até você.</small></div>
+    </div>
+
+    <a class="cta-primaria" href="#baixar" style="margin-top:18px;">
+      <svg class="ico" viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0 4-4m-4 4-4-4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 20h14" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      Baixar aplicativo
+    </a>
+    <div class="cta-sub">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3Z" stroke="#8a988f" stroke-width="1.6" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="#12b866" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Instalação segura · Android (APK) · Grátis
+    </div>
+
+    <!-- Assistente -->
+    <div class="assistente-hero" data-reveal="zoom">
+      <div class="assistente-card">
+        <div class="retrato" aria-label="Assistente Renova">
+          <span class="anel" aria-hidden="true"></span>
+          <!-- Foto real (opcional): coloque assistente.jpg na pasta -->
+          <img id="foto-assistente" src="assistente.jpg" alt="Assistente Renova Ecopeças" onerror="this.style.display='none'" />
+          <!-- Ilustração vetorial (fallback padrão) -->
+          <svg id="avatar-svg" viewBox="0 0 120 120" aria-hidden="true">
+            <defs>
+              <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ff0a4"/><stop offset="1" stop-color="#0f9d58"/></linearGradient>
+              <linearGradient id="cab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b3a22"/><stop offset="1" stop-color="#3f2716"/></linearGradient>
+              <linearGradient id="rosto" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdcc2"/><stop offset="1" stop-color="#f3c3a3"/></linearGradient>
+              <linearGradient id="blusa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f9d58"/><stop offset="1" stop-color="#0b7a44"/></linearGradient>
+            </defs>
+            <rect width="120" height="120" fill="url(#bg)"/>
+            <!-- ombros / blusa -->
+            <path d="M18 120c0-20 18-30 42-30s42 10 42 30Z" fill="url(#blusa)"/>
+            <path d="M60 92c-9 0-16 3-16 3l16 25 16-25s-7-3-16-3Z" fill="#ffffff" opacity=".9"/>
+            <!-- pescoço -->
+            <rect x="52" y="74" width="16" height="20" rx="8" fill="#f3c3a3"/>
+            <!-- cabelo atrás -->
+            <path d="M30 60c0-22 13-36 30-36s30 14 30 36c0 12-4 22-8 26 2-10 1-30-6-34-4 8-38 8-40 0-5 6-6 24-4 34-4-6-2-16-2-26Z" fill="url(#cab)"/>
+            <!-- rosto -->
+            <path d="M38 56c0-14 10-24 22-24s22 10 22 24-10 28-22 28-22-14-22-28Z" fill="url(#rosto)"/>
+            <!-- orelhas + brincos -->
+            <circle cx="37" cy="60" r="4" fill="#f3c3a3"/><circle cx="83" cy="60" r="4" fill="#f3c3a3"/>
+            <circle cx="37" cy="66" r="2" fill="#ffd04d"/><circle cx="83" cy="66" r="2" fill="#ffd04d"/>
+            <!-- sobrancelhas -->
+            <path d="M46 52c3-2 8-2 11 0" stroke="#4a2f1c" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path d="M63 52c3-2 8-2 11 0" stroke="#4a2f1c" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <!-- olhos (com pálpebra que pisca) -->
+            <g>
+              <ellipse cx="51" cy="59" rx="4.4" ry="5" fill="#fff"/><circle cx="51" cy="60" r="2.6" fill="#3a2a1c"/><circle cx="52" cy="59" r=".9" fill="#fff"/>
+              <ellipse cx="69" cy="59" rx="4.4" ry="5" fill="#fff"/><circle cx="69" cy="60" r="2.6" fill="#3a2a1c"/><circle cx="70" cy="59" r=".9" fill="#fff"/>
+              <rect id="palp1" x="46" y="54" width="10" height="0" rx="3" fill="#f3c3a3"/>
+              <rect id="palp2" x="64" y="54" width="10" height="0" rx="3" fill="#f3c3a3"/>
+            </g>
+            <!-- blush + nariz + sorriso -->
+            <circle cx="45" cy="67" r="3.5" fill="#ff9e9e" opacity=".4"/><circle cx="75" cy="67" r="3.5" fill="#ff9e9e" opacity=".4"/>
+            <path d="M60 62v5" stroke="#e0a986" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M52 72c4 4 12 4 16 0" stroke="#c25b4e" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <!-- headset -->
+            <path d="M36 60c0-14 10-24 24-24s24 10 24 24" stroke="#10231a" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <rect x="31" y="58" width="9" height="15" rx="4" fill="#10231a"/>
+            <rect x="80" y="58" width="9" height="15" rx="4" fill="#10231a"/>
+            <path d="M84 70c0 10-8 15-16 16" stroke="#10231a" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <circle cx="67" cy="86" r="3.5" fill="#10231a"/>
+          </svg>
+          <span class="status-on" aria-hidden="true"></span>
+        </div>
+        <div class="assistente-fala">
+          <div class="assistente-nome">Sofia · Assistente <span class="tag">online</span></div>
+          <div class="bolha" id="bolha"><span id="bolha-txt"></span><span class="cursor"></span></div>
+          <div class="voz-player">
+            <button class="voz-play" id="btn-abertura" data-audio="assistenteIA.mp3" data-foco="#video" aria-label="Ouvir a Sofia">
+              <span class="ic-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span>
+              <span class="ic-pause" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></span>
+            </button>
+            <div class="voz-mid">
+              <div class="voz-topo"><span class="voz-label">Ouvir a Sofia</span><span class="voz-time"><span id="voz-cur">0:00</span> / <span id="voz-dur">0:22</span></span></div>
+              <div class="voz-barra" id="voz-barra" role="slider" aria-label="Progresso do áudio" tabindex="0"><i id="voz-fill"></i><b id="voz-bolinha"></b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-hint" aria-hidden="true"><div class="mouse"></div></div>
+  </div>
+</section>
+
+<!-- ===== MARQUEE ===== -->
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    <span>Pagamento na entrega</span><span>Motores e câmbios</span><span>Diesel, pesados e leves</span><span>90 dias de garantia</span><span>Economia de até 60%</span>
+    <span>Pagamento na entrega</span><span>Motores e câmbios</span><span>Diesel, pesados e leves</span><span>90 dias de garantia</span><span>Economia de até 60%</span>
+  </div>
+</div>
+
+<!-- ===== STATS ===== -->
+<section class="stats">
+  <div class="wrap">
+    <div class="stats-grid">
+      <div class="stat" data-reveal><div class="n" data-count="15000" data-suffix="+">0</div><div class="l">peças disponíveis</div></div>
+      <div class="stat" data-reveal style="transition-delay:.1s"><div class="n" data-count="60" data-suffix="%">0</div><div class="l">de economia média</div></div>
+      <div class="stat" data-reveal style="transition-delay:.2s"><div class="n" data-count="4900" data-suffix="+">0</div><div class="l">clientes felizes</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== OFERTAS (CARROSSEL) ===== -->
+<section class="bloco" id="ofertas" style="padding-bottom:28px;">
+  <div class="wrap">
+    <div class="titulo-sec" data-reveal>
+      <div class="kicker">Promoções da semana</div>
+      <h2>Ofertas em destaque</h2>
+      <p>Deslize e confira. Aproveite tudo isso dentro do app.</p>
+    </div>
+  </div>
+  <div class="carrossel" data-reveal="zoom">
+    <div class="carr-vp">
+      <div class="carr-track" id="carr-track">
+        <div class="slide"><img src="banner1.png" alt="Câmbio 5 estrelas — até 30% OFF" /><a class="slide-cta" href="#baixar" aria-label="Ver oferta no app"></a></div>
+        <div class="slide"><img src="banner2.png" alt="Compra segura e com qualidade Porto — 90 dias de garantia" loading="lazy" /><a class="slide-cta" href="#baixar" aria-label="Encontrar sua peça no app"></a></div>
+        <div class="slide"><img src="banner3.png" alt="Comprou, em até 24h chegou — São Paulo e Grande SP" loading="lazy" /><a class="slide-cta" href="#baixar" aria-label="Comprar no app"></a></div>
+      </div>
+    </div>
+    <button class="carr-nav prev" id="carr-prev" aria-label="Anterior">‹</button>
+    <button class="carr-nav next" id="carr-next" aria-label="Próximo">›</button>
+    <div class="carr-dots" id="carr-dots" role="tablist" aria-label="Selecionar oferta"></div>
+    <div class="carr-barra" aria-hidden="true"><i id="carr-prog"></i></div>
+  </div>
+</section>
+
+<!-- ===== VÍDEO ===== -->
+<section class="bloco" id="video">
+  <div class="wrap">
+    <div class="titulo-sec" data-reveal>
+      <div class="kicker">Veja na prática</div>
+      <h2>Assista ao passo a passo</h2>
+      <p>Menos de 2 minutos mostrando tudo dentro do app.</p>
+    </div>
+    <div class="fone" data-reveal="zoom">
+      <div class="tela">
+        <video id="video-tutorial" playsinline muted preload="auto" poster="poster.jpg">
+          <source src="video.mp4" type="video/mp4" />
+        </video>
+
+        <!-- Fallback: só aparece se o autoplay for bloqueado -->
+        <button class="v-play-ov" id="v-play-ov" hidden aria-label="Assistir vídeo">
+          <span class="v-play-circ" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#0b7a44"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="v-play-txt">Assistir vídeo</span>
+        </button>
+
+        <!-- Ativar som (o vídeo começa mudo no autoplay) -->
+        <button class="v-som" id="v-som" hidden aria-label="Ativar som">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="#fff"/><path d="M16 9c1.2 1 1.2 5 0 6M18.5 7c2.5 2 2.5 8 0 10" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Ativar som</span>
+        </button>
+
+        <!-- Barra de progresso (apenas visual) -->
+        <div class="v-ctrl" id="v-ctrl" hidden>
+          <div class="v-prog" aria-hidden="true"><i id="v-prog-fill"></i></div>
+        </div>
+
+        <!-- Assistir novamente (ao terminar) -->
+        <button class="v-replay" id="v-replay" hidden aria-label="Assistir novamente">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 1 2.3 5.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M4 20v-5h5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Assistir novamente
+        </button>
+
+        <div class="video-vazio" id="video-vazio" hidden>
+          <div>
+            <div class="ic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="#dff5e8"><path d="M8 5v14l11-7z"/></svg></div>
+            <h3>Seu vídeo entra aqui</h3>
+            <p>Coloque <code>video.mp4</code> na pasta do site.</p>
+          </div>
+        </div>
+        <div class="reflexo" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GUIA ===== -->
+<section class="bloco" id="guia" style="background:linear-gradient(180deg,var(--creme),#fff);">
+  <div class="wrap">
+    <div class="titulo-sec" data-reveal>
+      <div class="kicker">Guia da assistente</div>
+      <h2>Como acessar as promoções</h2>
+      <p>Toque em “ouvir” em cada passo para a narração.</p>
+    </div>
+    <div class="guia-wrap">
+      <div class="linha-prog" aria-hidden="true"><i id="prog-fill"></i></div>
+      <div class="passos" id="lista-passos">
+        <div class="passo" data-reveal="right"><div class="num">1</div><div class="card"><h3>Baixe e abra o app</h3><p>Instale o Renova Ecopeças e abra o aplicativo no seu celular.</p><button class="ouvir" data-audio="passo-1.mp3"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Ouvir passo 1</span></button></div></div>
+        <div class="passo" data-reveal="right"><div class="num">2</div><div class="card"><h3>Faça login ou cadastre-se</h3><p>Crie sua conta com nome, WhatsApp e e-mail — leva menos de 1 minuto.</p><button class="ouvir" data-audio="passo-2.mp3"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Ouvir passo 2</span></button></div></div>
+        <div class="passo" data-reveal="right"><div class="num">3</div><div class="card"><h3>Toque em “Promoções”</h3><p>No menu inferior do app, abra a aba <b>Promoções</b> e veja as ofertas do dia.</p><button class="ouvir" data-audio="passo-3.mp3"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Ouvir passo 3</span></button></div></div>
+        <div class="passo" data-reveal="right"><div class="num">4</div><div class="card"><h3>Escolha a peça com desconto</h3><p>Filtre por categoria ou marca do seu carro e selecione a peça com o melhor preço.</p><button class="ouvir" data-audio="passo-4.mp3"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Ouvir passo 4</span></button></div></div>
+        <div class="passo" data-reveal="right"><div class="num">5</div><div class="card"><h3>Aplique o cupom e finalize</h3><p>Adicione ao carrinho, insira o cupom da promoção e conclua o pedido com desconto.</p><button class="ouvir" data-audio="passo-5.mp3"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Ouvir passo 5</span></button></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BENEFÍCIOS ===== -->
+<section class="bloco" id="beneficios">
+  <div class="wrap">
+    <div class="titulo-sec" data-reveal>
+      <div class="kicker">Por que usar o app</div>
+      <h2>Vantagens da Renova</h2>
+    </div>
+    <div class="benes">
+      <div class="bene" data-reveal><div class="bi"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.2" stroke="#0f9d58" stroke-width="1.6"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke="#12b866" stroke-width="1.6" stroke-linecap="round"/></svg></div><h4>Motores &amp; câmbios</h4><p>Nossa especialidade: diesel, pesados e leves.</p></div>
+      <div class="bene" data-reveal style="transition-delay:.08s"><div class="bi"><svg viewBox="0 0 24 24" fill="none"><path d="M3 7h14v8H3z" stroke="#0f9d58" stroke-width="1.6" stroke-linejoin="round"/><path d="M17 10h3l1 2v3h-4" stroke="#0f9d58" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7" cy="15.5" r="1.8" stroke="#12b866" stroke-width="1.6"/><circle cx="18" cy="15.5" r="1.8" stroke="#12b866" stroke-width="1.6"/></svg></div><h4>Pagamento na entrega</h4><p>Você só paga quando a peça chega até você.</p></div>
+      <div class="bene" data-reveal style="transition-delay:.16s"><div class="bi"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3Z" stroke="#0f9d58" stroke-width="1.6"/><path d="m9 12 2 2 4-4" stroke="#12b866" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>90 dias de garantia</h4><p>Peças originais usadas, revisadas e certificadas.</p></div>
+      <div class="bene" data-reveal style="transition-delay:.24s"><div class="bi"><svg viewBox="0 0 24 24" fill="none"><path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9-9-9Z" stroke="#0f9d58" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 9.5 15 15" stroke="#12b866" stroke-width="1.6" stroke-linecap="round"/><circle cx="9" cy="9" r="1" fill="#12b866"/><circle cx="15" cy="15" r="1" fill="#12b866"/></svg></div><h4>Economia real</h4><p>Descontos de até 60% comparado a peças novas.</p></div>
+      <div class="bene" data-reveal style="transition-delay:.32s"><div class="bi"><svg viewBox="0 0 24 24" fill="none"><path d="M3 13h13V6H3v7Zm13-4h3l3 3v3h-6" stroke="#0f9d58" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7" cy="17" r="2" stroke="#12b866" stroke-width="1.6"/><circle cx="18" cy="17" r="2" stroke="#12b866" stroke-width="1.6"/></svg></div><h4>Entrega rápida</h4><p>Em até 24h* na Grande SP e envio para todo o Brasil.</p></div>
+      <div class="bene" data-reveal style="transition-delay:.4s"><div class="bi"><svg viewBox="0 0 24 24" fill="none"><path d="M20 4c0 8-4.5 13-12 13 0-8 5-13 12-13Z" stroke="#0f9d58" stroke-width="1.6"/><path d="M4 20c2-6 6-9 11-10" stroke="#12b866" stroke-width="1.6" stroke-linecap="round"/></svg></div><h4>Sustentável</h4><p>Reaproveitamento que ajuda o planeta e o seu bolso.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA FINAL ===== -->
+<section class="bloco" id="baixar">
+  <div class="wrap">
+    <div class="cta-final" data-reveal="zoom">
+      <span class="badge-and"><svg width="15" height="15" viewBox="0 0 24 24" fill="#eafaf0"><path d="M7 11a5 5 0 0 1 10 0v6H7v-6Z"/><rect x="3.5" y="11.5" width="2.2" height="6" rx="1.1"/><rect x="18.3" y="11.5" width="2.2" height="6" rx="1.1"/><circle cx="10" cy="9" r="1" fill="#0f9d58"/><circle cx="14" cy="9" r="1" fill="#0f9d58"/></svg> Disponível para Android</span>
+      <h2>Baixe o app agora</h2>
+      <p>Motores e câmbios diesel, pesados e leves — com <b style="color:#fff;">pagamento na entrega</b>. Você só paga quando receber.</p>
+      <a class="btn-apk" id="btn-apk" href="renova-ecopecas.apk" download="RenovaEcopecas.apk">
+        <svg class="ico-and" viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0 4-4m-4 4-4-4" stroke="#0b7a44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 20h14" stroke="#0b7a44" stroke-width="2" stroke-linecap="round"/></svg>
+        <span style="text-align:left;"><small>Download direto · APK</small>Baixar aplicativo</span>
+      </a>
+      <details class="instalar">
+        <summary>Como instalar o APK <span class="chev">▾</span></summary>
+        <ol>
+          <li>Toque em <b>Baixar aplicativo</b> e aguarde o download terminar.</li>
+          <li>Abra o arquivo. Se aparecer um aviso, permita <b>“instalar de fontes desconhecidas”</b>.</li>
+          <li>Confirme a instalação e abra o app. Pronto! 🎉</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RODAPÉ ===== -->
+<footer>
+  <div class="wrap">
+    <img class="logo-foot" src="logo.png" alt="Renova Ecopeças" />
+    <div class="redes">
+      <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="#0f9d58" stroke-width="1.6"/><circle cx="12" cy="12" r="4" stroke="#0f9d58" stroke-width="1.6"/><circle cx="17.5" cy="6.5" r="1.2" fill="#0f9d58"/></svg></a>
+      <a href="#" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none"><path d="M4 20l1.4-4A8 8 0 1 1 9 19.5L4 20Z" stroke="#0f9d58" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 9c0 4 2 6 6 6 1 0-1-2-1-2l-2 1s-2-1-2-2l1-2s-2-2-2-1Z" fill="#12b866"/></svg></a>
+      <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none"><path d="M14 8h2V5h-2c-2 0-3 1-3 3v2H9v3h2v6h3v-6h2l1-3h-3V8Z" stroke="#0f9d58" stroke-width="1.6" stroke-linejoin="round"/></svg></a>
+    </div>
+    <p>© 2026 Renova Ecopeças — Peças com economia e sustentabilidade.</p>
+  </div>
+</footer>
+
+<!-- ===== BARRA FIXA ===== -->
+<div class="barra-fixa" id="barra-fixa">
+  <div class="info"><b>Motores &amp; câmbios</b><small>Pagamento na entrega 🚚</small></div>
+  <a class="baixar" href="#baixar"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0 4-4m-4 4-4-4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 20h14" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>Baixar</a>
+</div>
+
+<div class="toast" id="toast"></div>
+<audio id="player" preload="none"></audio>
+
+<script>
+(function(){
+"use strict";
+var reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Canvas de partículas (folhas/pontos) ---------- */
+(function(){
+  var c = document.getElementById('bg-canvas'); if(!c || reduz) return;
+  var ctx = c.getContext('2d'), W,H,pts=[], raf;
+  function size(){ var r=c.getBoundingClientRect(); W=c.width=r.width*devicePixelRatio; H=c.height=r.height*devicePixelRatio; }
+  size();
+  var N = Math.min(46, Math.floor((W*H)/(38000*devicePixelRatio)));
+  for(var i=0;i<N;i++){ pts.push({ x:Math.random()*W, y:Math.random()*H, r:(Math.random()*2.4+1)*devicePixelRatio, vx:(Math.random()-.5)*.25*devicePixelRatio, vy:(Math.random()*.3+.1)*devicePixelRatio, a:Math.random()*.5+.2 }); }
+  function tick(){
+    ctx.clearRect(0,0,W,H);
+    for(var i=0;i<pts.length;i++){ var p=pts[i]; p.x+=p.vx; p.y+=p.vy; if(p.y>H+10){ p.y=-10; p.x=Math.random()*W; } if(p.x<-10)p.x=W; if(p.x>W+10)p.x=0;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fillStyle='rgba(18,184,102,'+p.a*.5+')'; ctx.fill(); }
+    raf=requestAnimationFrame(tick);
+  }
+  tick();
+  var to; window.addEventListener('resize', function(){ clearTimeout(to); to=setTimeout(size,200); });
+})();
+
+/* ---------- Digitação da bolha ---------- */
+(function(){
+  var el=document.getElementById('bolha-txt'); if(!el) return;
+  var txt='Oi! Eu sou a Sofia 👋 Vou te mostrar como achar as melhores promoções no app. Toque em ouvir para começar!';
+  if(reduz){ el.textContent=txt; return; }
+  var i=0; (function type(){ if(i<=txt.length){ el.textContent=txt.slice(0,i++); setTimeout(type, 28); } })();
+})();
+
+/* ---------- Reveal ao rolar ---------- */
+(function(){
+  var els=document.querySelectorAll('[data-reveal]');
+  if(!('IntersectionObserver' in window)){ els.forEach(function(e){ e.classList.add('vis'); }); return; }
+  var io=new IntersectionObserver(function(en){ en.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('vis'); io.unobserve(e.target); } }); },{threshold:.15});
+  els.forEach(function(e){ io.observe(e); });
+})();
+
+/* ---------- Count-up ---------- */
+(function(){
+  var nums=document.querySelectorAll('[data-count]');
+  function fmt(n){ return n>=1000 ? Math.round(n).toLocaleString('pt-BR') : Math.round(n); }
+  function run(el){ var alvo=+el.getAttribute('data-count'), suf=el.getAttribute('data-suffix')||'', t0=null, dur=1600;
+    function step(ts){ if(!t0)t0=ts; var p=Math.min((ts-t0)/dur,1); var e=1-Math.pow(1-p,3); el.textContent=fmt(alvo*e)+suf; if(p<1)requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+  if(!('IntersectionObserver' in window)){ nums.forEach(function(el){ el.textContent=(+el.getAttribute('data-count')).toLocaleString('pt-BR')+(el.getAttribute('data-suffix')||''); }); return; }
+  var io=new IntersectionObserver(function(en){ en.forEach(function(e){ if(e.isIntersecting){ run(e.target); io.unobserve(e.target); } }); },{threshold:.5});
+  nums.forEach(function(el){ io.observe(el); });
+})();
+
+/* ---------- Piscar dos olhos (avatar) ---------- */
+(function(){
+  var p1=document.getElementById('palp1'), p2=document.getElementById('palp2'); if(!p1||reduz) return;
+  function blink(){ [p1,p2].forEach(function(p){ p.setAttribute('height','11'); }); setTimeout(function(){ [p1,p2].forEach(function(p){ p.setAttribute('height','0'); }); }, 130); setTimeout(blink, 2600+Math.random()*2600); }
+  setTimeout(blink, 1800);
+})();
+
+/* ---------- Progresso do passo a passo ---------- */
+(function(){
+  var wrap=document.getElementById('guia'), fill=document.getElementById('prog-fill'), passos=document.querySelectorAll('#lista-passos .passo'); if(!wrap||!fill) return;
+  function upd(){
+    var box=document.querySelector('.guia-wrap').getBoundingClientRect(), vh=window.innerHeight;
+    var start=vh*.7, total=box.height;
+    var passed=Math.min(Math.max(start-box.top,0), total);
+    fill.style.height=(passed/total*100)+'%';
+    passos.forEach(function(p){ var r=p.getBoundingClientRect(); if(r.top<vh*.6) p.classList.add('ativo'); });
+  }
+  upd(); window.addEventListener('scroll', upd, {passive:true}); window.addEventListener('resize', upd);
+})();
+
+/* ---------- Player de áudio (voz da Sofia + passos) ---------- */
+(function(){
+  var player=document.getElementById('player'), botoes=document.querySelectorAll('[data-audio]'), ativo=null;
+  var fill=document.getElementById('voz-fill'), bolinha=document.getElementById('voz-bolinha'),
+      curEl=document.getElementById('voz-cur'), durEl=document.getElementById('voz-dur'),
+      barra=document.getElementById('voz-barra'), btnAbertura=document.getElementById('btn-abertura');
+
+  function fmt(s){ s=Math.max(0,s||0); var m=Math.floor(s/60), r=Math.floor(s%60); return m+':'+(r<10?'0':'')+r; }
+  function pintaBarra(p){ if(fill) fill.style.width=(p*100)+'%'; if(bolinha) bolinha.style.left=(p*100)+'%'; }
+
+  function tocar(btn, resume){
+    var arq=btn.getAttribute('data-audio');
+    if(player.src.split('/').pop()!==arq){ player.src=arq; }
+    var pr=player.play();
+    btn.classList.add('tocando');
+    var passo=btn.closest('.passo'); if(passo) passo.classList.add('feito');
+    if(!resume){
+      var foco=btn.getAttribute('data-foco');
+      if(foco){ var alvo=document.querySelector(foco), card=alvo?alvo.querySelector('.fone'):null;
+        setTimeout(function(){ if(alvo) alvo.scrollIntoView({behavior:'smooth',block:'center'});
+          if(card){ card.classList.remove('destaque'); void card.offsetWidth; card.classList.add('destaque'); setTimeout(function(){ card.classList.remove('destaque'); },3400); } }, 900);
+      }
+    }
+    if(pr&&pr.catch){ pr.catch(function(){ btn.classList.remove('tocando'); if(ativo===btn) ativo=null; toast('Não consegui tocar o áudio 🎧 — confira se o arquivo está na pasta.'); }); }
+  }
+
+  botoes.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      if(ativo===btn){ // mesmo botão: alterna play/pause
+        if(player.paused){ tocar(btn, true); } else { player.pause(); btn.classList.remove('tocando'); }
+        return;
+      }
+      if(ativo) ativo.classList.remove('tocando');
+      if(ativo!==btn){ pintaBarra(0); if(curEl) curEl.textContent='0:00'; }
+      ativo=btn; tocar(btn, false);
+    });
+  });
+
+  // progresso + tempo (atualiza a barra da Sofia quando ela é o áudio ativo)
+  player.addEventListener('loadedmetadata', function(){ if(ativo===btnAbertura && durEl && isFinite(player.duration)) durEl.textContent=fmt(player.duration); });
+  player.addEventListener('timeupdate', function(){
+    if(ativo!==btnAbertura) return;
+    var d=player.duration||0, p=d?player.currentTime/d:0;
+    pintaBarra(p); if(curEl) curEl.textContent=fmt(player.currentTime);
+  });
+  player.addEventListener('ended', function(){ if(ativo) ativo.classList.remove('tocando'); pintaBarra(0); if(curEl) curEl.textContent='0:00'; ativo=null; });
+
+  // arrastar / clicar na barra para navegar
+  if(barra){
+    function seek(clientX){ var r=barra.getBoundingClientRect(); var p=Math.min(Math.max((clientX-r.left)/r.width,0),1);
+      if(ativo!==btnAbertura){ if(ativo) ativo.classList.remove('tocando'); ativo=btnAbertura; player.src=btnAbertura.getAttribute('data-audio'); }
+      if(isFinite(player.duration)){ player.currentTime=p*player.duration; } pintaBarra(p);
+    }
+    var arrastando=false;
+    barra.addEventListener('pointerdown', function(e){ arrastando=true; barra.setPointerCapture(e.pointerId); seek(e.clientX); });
+    barra.addEventListener('pointermove', function(e){ if(arrastando) seek(e.clientX); });
+    barra.addEventListener('pointerup', function(){ arrastando=false; if(player.paused && ativo===btnAbertura) tocar(btnAbertura, true); });
+    barra.addEventListener('keydown', function(e){ if(!isFinite(player.duration)) return;
+      if(e.key==='ArrowRight'){ player.currentTime=Math.min(player.duration,player.currentTime+3); }
+      if(e.key==='ArrowLeft'){ player.currentTime=Math.max(0,player.currentTime-3); } });
+  }
+})();
+
+/* ---------- Player: só inicia quando o vídeo aparece na tela (do começo), sem pause/voltar ---------- */
+(function(){
+  var v=document.getElementById('video-tutorial'); if(!v) return;
+  var vazio=document.getElementById('video-vazio'), s=v.querySelector('source');
+  var ov=document.getElementById('v-play-ov'), som=document.getElementById('v-som'),
+      ctrl=document.getElementById('v-ctrl'), fill=document.getElementById('v-prog-fill'), replay=document.getElementById('v-replay');
+  var jaComecou=false, terminou=false, comSom=false, naTela=false;
+
+  function mostraVazio(){ if(vazio) vazio.hidden=false; if(ov) ov.hidden=true; if(som) som.hidden=true; if(ctrl) ctrl.hidden=true; if(replay) replay.hidden=true; }
+  if(s) s.addEventListener('error', mostraVazio);
+  v.addEventListener('error', mostraVazio);
+  setTimeout(function(){ if(v.readyState===0) mostraVazio(); }, 3000);
+
+  function tocar(doInicio){
+    if(terminou) return;
+    v.muted = !comSom;               // mudo até o usuário ativar o som (exigência de autoplay)
+    if(doInicio){ try{ v.currentTime=0; }catch(e){} }
+    var pr=v.play();
+    function ok(){ if(ov)ov.hidden=true; if(ctrl)ctrl.hidden=false; if(replay)replay.hidden=true; if(som && !comSom) som.hidden=false; }
+    if(pr&&pr.then){ pr.then(ok).catch(function(){ /* autoplay bloqueado: mostra o botão Assistir */ if(ov && !jaComecou) ov.hidden=false; }); }
+    else { ok(); }
+  }
+
+  // Toca só quando o vídeo está de fato na tela; pausa ao sair; começa do início na 1ª vez
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(en){ en.forEach(function(e){
+      naTela = e.isIntersecting;
+      if(e.isIntersecting){
+        if(!terminou){ tocar(!jaComecou); jaComecou=true; }
+      } else {
+        if(!v.paused) v.pause();     // saiu da tela -> pausa (proposital)
+      }
+    }); }, { threshold:.7 });
+    io.observe(v);
+  } else if(ov){ ov.hidden=false; }  // sem suporte: mostra botão Assistir
+
+  // Fallback: se o autoplay for bloqueado, tocar já com som (é gesto do usuário)
+  if(ov) ov.addEventListener('click', function(){ comSom=true; v.muted=false; if(som)som.hidden=true; jaComecou=true; tocar(true); });
+
+  // Ativar som
+  if(som) som.addEventListener('click', function(){ comSom=true; v.muted=false; som.hidden=true; });
+
+  // SEM pause / SEM voltar manual (só bloqueia a pausa quando está na tela; fora dela a pausa é proposital)
+  v.addEventListener('click', function(e){ e.preventDefault(); });
+  v.addEventListener('pause', function(){ if(naTela && jaComecou && !v.ended && document.visibilityState==='visible'){ var p=v.play(); if(p&&p.catch) p.catch(function(){}); } });
+
+  // progresso (apenas visual)
+  v.addEventListener('timeupdate', function(){ var d=v.duration||0; if(fill) fill.style.width=(d ? (v.currentTime/d*100) : 0)+'%'; });
+
+  // fim -> assistir novamente
+  v.addEventListener('ended', function(){ terminou=true; if(ctrl)ctrl.hidden=true; if(som)som.hidden=true; if(replay)replay.hidden=false; });
+  if(replay) replay.addEventListener('click', function(){ terminou=false; if(replay)replay.hidden=true; tocar(true); });
+})();
+
+/* ---------- Feedback ao baixar o APK (não bloqueia o download) ---------- */
+(function(){
+  var btn=document.getElementById('btn-apk'); if(!btn) return;
+  btn.addEventListener('click', function(){ toast('Baixando o aplicativo… 📦'); });
+})();
+
+/* ---------- Barra fixa some perto do CTA ---------- */
+(function(){
+  var barra=document.getElementById('barra-fixa'), alvo=document.getElementById('baixar');
+  if('IntersectionObserver' in window && barra && alvo){
+    new IntersectionObserver(function(en){ en.forEach(function(e){ barra.style.transform=e.isIntersecting?'translateY(130%)':'translateY(0)'; }); },{threshold:.25}).observe(alvo);
+  }
+  var topo=document.getElementById('topo');
+  window.addEventListener('scroll', function(){ topo.classList.toggle('scrolled', window.scrollY>10); }, {passive:true});
+})();
+
+/* ---------- Carrossel de ofertas ---------- */
+(function(){
+  var track=document.getElementById('carr-track'); if(!track) return;
+  var slides=track.children, n=slides.length, i=0, timer=null, x0=null, dragging=false, moved=0;
+  var dotsWrap=document.getElementById('carr-dots'), prog=document.getElementById('carr-prog');
+
+  for(var k=0;k<n;k++){ (function(k){ var b=document.createElement('button'); b.setAttribute('role','tab'); b.setAttribute('aria-label','Oferta '+(k+1));
+    b.addEventListener('click',function(){ go(k); reinicia(); }); dotsWrap.appendChild(b); })(k); }
+  var dots=dotsWrap.children;
+
+  function go(x){ i=(x+n)%n; track.style.transition='transform .55s cubic-bezier(.2,.8,.2,1)'; track.style.transform='translateX('+(-i*100)+'%)';
+    for(var d=0;d<n;d++) dots[d].classList.toggle('on', d===i); reiniciaBarra(); }
+  function next(){ go(i+1); } function prev(){ go(i-1); }
+
+  var bn=document.getElementById('carr-next'), bp=document.getElementById('carr-prev');
+  if(bn) bn.addEventListener('click',function(){ next(); reinicia(); });
+  if(bp) bp.addEventListener('click',function(){ prev(); reinicia(); });
+
+  function auto(){ if(reduz) return; timer=setInterval(next,4500); }
+  function reinicia(){ clearInterval(timer); auto(); }
+  function reiniciaBarra(){ if(!prog||reduz) return; prog.classList.remove('run'); void prog.offsetWidth; prog.classList.add('run'); }
+
+  // arrastar (swipe) seguindo o dedo
+  track.addEventListener('pointerdown',function(e){ x0=e.clientX; dragging=true; moved=0; clearInterval(timer); track.style.transition='none'; });
+  track.addEventListener('pointermove',function(e){ if(!dragging) return; moved=e.clientX-x0; track.style.transform='translateX(calc('+(-i*100)+'% + '+moved+'px))'; });
+  function solta(){ if(!dragging) return; dragging=false; track.style.transition='transform .45s cubic-bezier(.2,.8,.2,1)';
+    if(Math.abs(moved)>50){ moved<0?next():prev(); } else { go(i); } reinicia(); }
+  window.addEventListener('pointerup',solta); track.addEventListener('pointercancel',solta);
+  // impede que o link do slide dispare após arrastar
+  dotsWrap.parentNode.querySelectorAll('.slide-cta').forEach(function(a){ a.addEventListener('click',function(e){ if(Math.abs(moved)>8){ e.preventDefault(); } }); });
+
+  // pausa quando a seção sai da tela
+  if('IntersectionObserver' in window){ new IntersectionObserver(function(en){ en.forEach(function(e){ if(e.isIntersecting){ reinicia(); } else { clearInterval(timer); } }); },{threshold:.3}).observe(track); }
+
+  go(0); auto();
+})();
+
+/* ---------- Toast ---------- */
+var toastTO;
+function toast(msg){ var t=document.getElementById('toast'); if(!t) return; t.textContent=msg; t.classList.add('show'); clearTimeout(toastTO); toastTO=setTimeout(function(){ t.classList.remove('show'); },2600); }
+window.__toast=toast;
+})();
+</script>
+</body>
+</html>
